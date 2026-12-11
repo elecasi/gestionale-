@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyMoney — Gestionale personale</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#70788a;--line:#e5e8ef;--blue:#5b67f1;--green:#19a567;--red:#db5965;--orange:#e89a35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{display:flex;min-height:100vh}.side{width:230px;background:white;border-right:1px solid var(--line);padding:22px 14px;position:fixed;inset:0 auto 0 0}.logo{font-size:21px;font-weight:800;padding:0 10px 20px}.logo b{color:var(--blue)}
+nav button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;margin:2px 0;color:#555e70;cursor:pointer}nav button.active,nav button:hover{background:#eef0ff;color:var(--blue);font-weight:700}
+main{margin-left:230px;width:calc(100% - 230px);padding:28px;max-width:1450px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px}h1{margin:0;font-size:27px}h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:12px;margin-top:5px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:650}.primary{background:var(--blue);border-color:var(--blue);color:#fff}.danger{color:var(--red)}
+.grid{display:grid;gap:15px}.four{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:1.35fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 7px 24px #1720330b}
+.klabel{color:var(--muted);font-size:12px}.kpi{font-size:25px;font-weight:800;margin-top:7px}.blue{color:var(--blue)}.green{color:var(--green)}.orange{color:var(--orange)}
+.section{margin-top:15px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.hidden{display:none!important}
+.progress{height:9px;background:#edf0f4;border-radius:99px;overflow:hidden}.progress div{height:100%;background:var(--blue);border-radius:99px}.goal{margin:14px 0}.goaltop,.goalsub{display:flex;justify-content:space-between}.goaltop{font-weight:700;margin-bottom:6px}.goalsub{font-size:11px;color:var(--muted);margin-top:5px}
+.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.table th{color:var(--muted);font-size:12px}.in{color:var(--green);font-weight:700}.out{color:var(--red);font-weight:700}
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input,.field select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:13px;flex-wrap:wrap}
+.note{padding:12px;background:#f7f7ff;border:1px solid #e4e5ff;border-radius:10px;line-height:1.5}.pill{font-size:11px;background:#eef0ff;color:var(--blue);padding:4px 8px;border-radius:99px}
+.chart{height:220px;display:flex;align-items:end;gap:8px}.barcol{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px}.bar{width:65%;background:var(--blue);border-radius:5px 5px 2px 2px;min-height:2px}.barcol small{font-size:9px;color:var(--muted)}.barcol strong{font-size:9px}
+.modalbg{position:fixed;inset:0;background:#17203366;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}.modal{background:white;border-radius:16px;padding:20px;width:min(650px,100%)}.modal h2{margin-bottom:16px}
+.empty{text-align:center;color:var(--muted);padding:25px}.account{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.account:last-child{border:0}
+.toast{position:fixed;right:20px;bottom:20px;background:#172033;color:#fff;padding:11px 15px;border-radius:9px;z-index:20}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);padding:6px 10px;border-radius:99px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}.dot.ok{background:var(--green)}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.lockbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;width:min(340px,100%);text-align:center;box-shadow:0 12px 32px #17203312}
+.lockbox input{width:100%;padding:12px;font-size:20px;text-align:center;letter-spacing:6px;border:1px solid var(--line);border-radius:10px;margin:16px 0}
+@media(max-width:950px){.four{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.side{position:static;width:100%;padding:10px;border:0;border-bottom:1px solid var(--line)}.app{display:block}.side nav{display:flex;overflow:auto;gap:4px}.side nav button{white-space:nowrap;width:auto;display:inline-block}.side{height:auto}main{margin:0;width:100%;padding:17px}.four,.three,.form{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+
+<div id="lock">
+  <div class="lockbox">
+    <div class="logo" style="padding:0">My<b>Money</b></div>
+    <p class="muted">Inserisci il PIN per accedere</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter')checkPin()">
+    <button class="btn primary" style="width:100%;padding:11px" onclick="checkPin()">Sblocca</button>
+  </div>
+</div>
+
+<div class="app"><aside class="side"><div class="logo">My<b>Money</b></div><nav>
+<button class="active" onclick="page('dash',this)">🏠 Dashboard</button><button onclick="page('tx',this)">↕️ Entrate & uscite</button><button onclick="page('budget',this)">🎯 Budgeting</button><button onclick="page('goals',this)">🌍 Obiettivi</button><button onclick="page('settings',this)">⚙️ Impostazioni</button>
+</nav></aside><main>
+<div class="top">
+  <div><h1 id="title">Dashboard</h1><div class="muted" id="sub">Il tuo bilancio in un colpo d'occhio</div></div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span class="sync"><span class="dot" id="sdot"></span><span id="stext">Connessione...</span></span>
+    <button class="btn primary" onclick="newTx()">+ Nuova voce</button>
+  </div>
+</div>
+
+<section id="dash">
+<div class="grid four">
+<div class="card"><div class="klabel">Surplus del mese</div><div class="kpi green" id="surplus"></div><div class="muted">Entrate − uscite</div></div>
+<div class="card"><div class="klabel">Totale accantonato</div><div class="kpi blue" id="allocated"></div><div class="muted">Somma dei tuoi fondi</div></div>
+<div class="card"><div class="klabel">Fondo emergenze</div><div class="kpi orange" id="emerg"></div><div class="muted" id="emergsub">Obiettivo €2.000</div></div>
+<div class="card"><div class="klabel">Investimenti</div><div class="kpi blue" id="invest"></div><div class="muted">Trade Republic</div></div></div>
+<div class="grid two section"><div class="card"><div class="head"><h2>Ultimi 6 mesi</h2><span class="pill">surplus</span></div><div class="chart" id="chart"></div></div>
+<div class="card"><div class="head"><h2>Fondi</h2><button class="btn" onclick="page('goals')">Gestisci</button></div><div id="mini"></div></div></div>
+<div class="grid two section"><div class="card"><div class="head"><h2>Ultime movimentazioni</h2><button class="btn" onclick="page('tx')">Tutte</button></div><div id="recent"></div></div>
+<div class="card"><div class="head"><h2>Come usarlo</h2></div><div class="note"><b>1.</b> A inizio/fine mese registra tutte le entrate e uscite reali.<br><br><b>2.</b> Solo dopo guarda il surplus.<br><br><b>3.</b> Nella sezione Budgeting assegna il surplus ai tuoi fondi.<br><br><b>4.</b> Nei mesi con molte ripetizioni puoi destinare più soldi; nei mesi deboli non hai un obbligo fisso.</div></div></div>
+</section>
+
+<section id="tx" class="hidden"><div class="card"><div class="head"><h2>Entrate & uscite</h2><button class="btn primary" onclick="newTx()">+ Aggiungi</button></div>
+<div class="actions" style="justify-content:flex-start"><input class="btn" type="month" id="tm" onchange="renderTx()"><select class="btn" id="tt" onchange="renderTx()"><option value="all">Tutte</option><option value="income">Entrate</option><option value="expense">Uscite</option></select></div>
+<div class="grid three section"><div class="card"><div class="klabel">Entrate</div><div class="kpi green" id="pi"></div></div><div class="card"><div class="klabel">Uscite</div><div class="kpi" id="pe"></div></div><div class="card"><div class="klabel">Surplus</div><div class="kpi blue" id="pn"></div></div></div>
+<div class="tablewrap section"><table class="table"><thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Descrizione</th><th>Importo</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div></div></section>
+
+<section id="budget" class="hidden"><div class="card"><div class="head"><h2>Budgeting post-consuntivo</h2><span class="pill">prima realtà → poi budget</span></div>
+<div class="note">Il gestionale non ti obbliga a decidere prima quanto spendere. Registra prima il mese reale; qui assegni solo il <b>surplus effettivamente rimasto</b>.</div>
+<div class="form" style="margin-top:15px"><div class="field"><label>Mese</label><input type="month" id="bm" onchange="renderBudget()"></div><div class="field"><label>Quanto vuoi assegnare</label><input type="number" id="ba" min="0" step=".01"></div><div class="field"><label>Fondo</label><select id="bg"></select></div></div>
+<div class="actions"><button class="btn primary" onclick="assign()">Assegna al fondo</button></div>
+<div class="grid four section"><div class="card"><div class="klabel">Entrate</div><div class="kpi green" id="bi"></div></div><div class="card"><div class="klabel">Uscite</div><div class="kpi" id="be"></div></div><div class="card"><div class="klabel">Surplus</div><div class="kpi blue" id="bs"></div></div><div class="card"><div class="klabel">Già assegnato</div><div class="kpi orange" id="ba2"></div></div></div>
+<div class="section"><h2>Assegnazioni</h2><div id="alist"></div></div></div></section>
+
+<section id="goals" class="hidden"><div class="grid two"><div class="card"><div class="head"><h2>Obiettivi</h2><button class="btn primary" onclick="goalModal()">+ Fondo</button></div><div id="glist"></div></div>
+<div class="card"><div class="head"><h2>Riepilogo fondi e investimenti</h2></div><div class="account"><span><b>Totale accantonato nei fondi</b><br><small>somma di tutti gli obiettivi</small></span><b id="gtot"></b></div><div class="account"><span><b>Trade Republic</b><br><small>investimenti</small></span><b id="gtr"></b></div><div class="note">Non servono conti separati per ogni obiettivo: il gestionale tiene traccia delle quote che hai deciso di destinare ai tuoi progetti.</div></div></div></section>
+
+<section id="settings" class="hidden"><div class="grid two"><div class="card"><h2>Dati iniziali</h2><div class="form" style="margin-top:15px;grid-template-columns:repeat(2,1fr)"><div class="field"><label>Investimenti Trade Republic</label><input id="sinv" type="number" step=".01"></div><div class="field"><label>Target emergenze</label><input id="setarget" type="number" step=".01"></div></div><div class="actions"><button class="btn primary" onclick="saveSettings()">Salva</button></div></div>
+<div class="card"><h2>Backup & Sicurezza</h2><p class="muted">I dati sono sincronizzati sul cloud Firebase. Puoi comunque esportare o importare un file JSON.</p><div class="actions" style="justify-content:flex-start"><button class="btn" onclick="exportData()">Esporta</button><button class="btn" onclick="document.getElementById('imp').click()">Importa</button><input id="imp" type="file" accept=".json" hidden onchange="importData(event)"></div><div class="actions"><button class="btn" onclick="lockApp()">Blocca schermo</button><button class="btn danger" onclick="resetData()">Ripristina dati iniziali</button></div></div></div></section>
+</main></div><div id="modal"></div><div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// PIN DI ACCESSO (puoi cambiarlo qui)
+const APP_PIN = "1234";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDHtOEkAbgLVpzOiv3P1ic6blhSMh5LWGo",
+  authDomain: "gestionale-c79c5.firebaseapp.com",
+  databaseURL: "https://gestionale-c79c5-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "gestionale-c79c5",
+  storageBucket: "gestionale-c79c5.firebasestorage.app",
+  messagingSenderId: "366321069594",
+  appId: "1:366321069594:web:04230d2733f62fe91c6ba3"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const dataRef = ref(db, 'mymoney_data');
+
+const today=new Date(), cur=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0), YM=d=>d.toISOString().slice(0,7);
+const base={invest:350,target:2000,goals:[
+{id:'em',name:'Fondo emergenze',target:2000,current:2000},{id:'sab',name:'Anno sabbatico 2029/30',target:12000,current:300},
+{id:'era',name:'Fondo Erasmus',target:2500,current:0},{id:'travel',name:'Vacanze / viaggi 2027',target:2000,current:0}],tx:[],assign:[]};
+
+let D = JSON.parse(localStorage.getItem('mymoney')||'null') || JSON.parse(JSON.stringify(base));
+
+const save = () => {
+  localStorage.setItem('mymoney', JSON.stringify(D));
+  set(dataRef, D).catch(err => {
+    console.error(err);
+    toast('Errore sincronizzazione cloud');
+  });
+};
+
+// Ascolto aggiornamenti in tempo reale da Firebase
+onValue(dataRef, (snapshot) => {
+  const val = snapshot.val();
+  document.getElementById('sdot').classList.add('ok');
+  document.getElementById('stext').textContent = 'Sincronizzato';
+  if (val) {
+    D = {
+      invest: val.invest ?? 0,
+      target: val.target ?? 2000,
+      goals: val.goals || [],
+      tx: val.tx || [],
+      assign: val.assign || []
+    };
+    localStorage.setItem('mymoney', JSON.stringify(D));
+    render();
+  } else {
+    // Se il database cloud è vuoto al primo avvio, carica i dati locali/iniziali
+    save();
+  }
+}, (error) => {
+  document.getElementById('sdot').classList.remove('ok');
+  document.getElementById('stext').textContent = 'Offline / Errore DB';
+});
+
+// Gestione PIN
+if (localStorage.getItem('mymoney_unlocked') === APP_PIN) {
+  document.getElementById('lock').classList.add('hidden');
+}
+window.checkPin = () => {
+  const val = document.getElementById('pinInput').value;
+  if (val === APP_PIN) {
+    localStorage.setItem('mymoney_unlocked', APP_PIN);
+    document.getElementById('lock').classList.add('hidden');
+  } else {
+    toast('PIN errato');
+    document.getElementById('pinInput').value = '';
+  }
+};
+window.lockApp = () => {
+  localStorage.removeItem('mymoney_unlocked');
+  document.getElementById('pinInput').value = '';
+  document.getElementById('lock').classList.remove('hidden');
+};
+
+const month=()=>YM(today), ts=m=>D.tx.filter(x=>x.date.slice(0,7)===m), sums=m=>{let a=ts(m);return{in:a.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0),out:a.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0)}};
+window.page = function(id,b){['dash','tx','budget','goals','settings'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');let T={dash:['Dashboard','Il tuo bilancio in un colpo d’occhio'],tx:['Entrate & uscite','Prima registri la realtà, poi fai il budgeting'],budget:['Budgeting','Assegna il surplus reale ai tuoi obiettivi'],goals:['Obiettivi','Fondi e progressi'],settings:['Impostazioni','Dati iniziali e backup']};document.getElementById('title').textContent=T[id][0];document.getElementById('sub').textContent=T[id][1];render()}
+window.render = function(){dash();renderTx();renderBudget();goals();settings()}
+function dash(){let s=sums(month()),totGoals=D.goals.reduce((q,g)=>q+(Number(g.current)||0),0);surplus.textContent=cur(s.in-s.out);allocated.textContent=cur(totGoals);emerg.textContent=cur(D.goals.find(g=>g.id==='em')?.current||0);emergsub.textContent='Obiettivo '+cur(D.target);invest.textContent=cur(D.invest);
+let months=[];for(let i=5;i>=0;i--){let d=new Date(today.getFullYear(),today.getMonth()-i,1);months.push(d.toISOString().slice(0,7))}let vals=months.map(m=>{let s=sums(m);return s.in-s.out}),mx=Math.max(1,...vals.map(Math.abs));chart.innerHTML=months.map((m,i)=>`<div class="barcol"><strong>${vals[i]?cur(vals[i]):''}</strong><div class="bar" style="height:${Math.max(2,Math.abs(vals[i])/mx*170)}px"></div><small>${m.slice(5)}</small></div>`).join('');
+mini.innerHTML=D.goals.map(g=>{let p=Math.min(100,g.target?g.current/g.target*100:0);return `<div class="goal"><div class="goaltop"><span>${g.name}</span><span>${cur(g.current)}</span></div><div class="progress"><div style="width:${p}%"></div></div><div class="goalsub"><span>${Math.round(p)}%</span><span>${cur(g.target)}</span></div></div>`}).join('');
+let r=[...D.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);recent.innerHTML=r.length?`<div class="tablewrap"><table class="table">${r.map(x=>`<tr><td>${x.date}</td><td>${x.description||x.cat||'—'}</td><td class="${x.type==='income'?'in':'out'}">${x.type==='income'?'+':'−'}${cur(x.amount)}</td></tr>`).join('')}</table></div>`:'<div class="empty">Nessuna voce ancora.</div>'}
+window.renderTx = function(){if(!tm.value)tm.value=month();let m=tm.value,all=ts(m),f=all.filter(x=>tt.value==='all'||x.type===tt.value),s=sums(m);pi.textContent=cur(s.in);pe.textContent=cur(s.out);pn.textContent=cur(s.in-s.out);tbody.innerHTML=f.length?f.sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${x.type==='income'?'Entrata':'Uscita'}</td><td>${x.cat||'—'}</td><td>${x.description||'—'}</td><td class="${x.type==='income'?'in':'out'}">${x.type==='income'?'+':'−'}${cur(x.amount)}</td><td><button class="btn danger" onclick="delTx('${x.id}')">Elimina</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nessuna voce nel mese selezionato.</td></tr>'}
+window.renderBudget = function(){if(!bm.value)bm.value=month();let m=bm.value,s=sums(m),as=D.assign.filter(x=>x.month===m),a=as.reduce((q,x)=>q+x.amount,0);bi.textContent=cur(s.in);be.textContent=cur(s.out);bs.textContent=cur(s.in-s.out);ba2.textContent=cur(a);bg.innerHTML=D.goals.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');alist.innerHTML=as.length?`<table class="table">${as.map(x=>{let g=D.goals.find(q=>q.id===x.goal);return `<tr><td>${g?.name||'—'}</td><td>${cur(x.amount)}</td><td><button class="btn danger" onclick="delAssign('${x.id}')">Annulla</button></td></tr>`}).join('')}</table>`:'<div class="empty">Nessuna assegnazione.</div>'}
+function goals(){let totGoals=D.goals.reduce((q,g)=>q+(Number(g.current)||0),0);gtot.textContent=cur(totGoals);gtr.textContent=cur(D.invest);glist.innerHTML=D.goals.map(g=>{let p=Math.min(100,g.target?g.current/g.target*100:0);return `<div class="goal"><div class="goaltop"><span>${g.name}</span><span>${cur(g.current)} / ${cur(g.target)}</span></div><div class="progress"><div style="width:${p}%"></div></div><div class="goalsub"><span>${Math.round(p)}%</span><button class="btn" onclick="goalModal('${g.id}')">Modifica</button></div></div>`}).join('')}
+function settings(){sinv.value=D.invest;setarget.value=D.target}
+window.newTx = function(){modal.innerHTML=`<div class="modalbg" onclick="if(event.target===this)closeM()"><div class="modal"><h2>Nuova entrata / uscita</h2><div class="form">
+<div class="field"><label>Tipo</label><select id="ft"><option value="income">Entrata</option><option value="expense">Uscita</option></select></div><div class="field"><label>Importo (€)</label><input id="fa" type="number" min="0" step=".01"></div><div class="field"><label>Data</label><input id="fd" type="date" value="${today.toISOString().slice(0,10)}"></div>
+<div class="field"><label>Categoria</label><input id="fc" placeholder="Ripetizioni, spesa, viaggio..."></div><div class="field"><label>Descrizione</label><input id="fx" placeholder="es. ripetizione matematica"></div></div><div class="actions"><button class="btn" onclick="closeM()">Annulla</button><button class="btn primary" onclick="addTx()">Salva</button></div></div></div>`}
+window.addTx = function(){let a=+fa.value;if(!a){toast('Inserisci un importo');return}D.tx.push({id:crypto.randomUUID(),type:ft.value,amount:a,date:fd.value,cat:fc.value,description:fx.value});save();closeM();render();toast('Voce salvata')}
+window.delTx = function(id){if(confirm('Eliminare questa voce?')){D.tx=D.tx.filter(x=>x.id!==id);save();render()}}
+window.assign = function(){let m=bm.value,a=+ba.value,s=sums(m),already=D.assign.filter(x=>x.month===m).reduce((q,x)=>q+x.amount,0);if(!a||a+already>s.in-s.out){toast('Importo superiore al surplus disponibile');return}let goal=bg.value;D.assign.push({id:crypto.randomUUID(),month:m,amount:a,goal});let g=D.goals.find(x=>x.id===goal);g.current+=a;save();ba.value='';render();toast('Budget assegnato')}
+window.delAssign = function(id){let x=D.assign.find(q=>q.id===id);let g=D.goals.find(x=>x.id===x.goal);if(g)g.current=Math.max(0,g.current-x.amount);D.assign=D.assign.filter(q=>q.id!==id);save();render()}
+window.goalModal = function(id){let g=id?D.goals.find(x=>x.id===id):{id:'',name:'',target:0,current:0};modal.innerHTML=`<div class="modalbg" onclick="if(event.target===this)closeM()"><div class="modal"><h2>${id?'Modifica':'Nuovo'} obiettivo</h2><div class="form"><div class="field"><label>Nome</label><input id="gn" value="${g.name}"></div><div class="field"><label>Obiettivo (€)</label><input id="gt" type="number" value="${g.target}"></div><div class="field"><label>Accumulo attuale (€)</label><input id="gc" type="number" value="${g.current}"></div></div><div class="actions"><button class="btn" onclick="closeM()">Annulla</button><button class="btn primary" onclick="saveGoal('${id||''}')">Salva</button></div></div></div>`}
+window.saveGoal = function(id){let n=gn.value,t=+gt.value,c=+gc.value;if(!n)return;if(id){let g=D.goals.find(x=>x.id===id);Object.assign(g,{name:n,target:t,current:c})}else D.goals.push({id:crypto.randomUUID(),name:n,target:t,current:c});save();closeM();render()}
+window.saveSettings = function(){D.invest=+sinv.value||0;D.target=+setarget.value||0;let e=D.goals.find(g=>g.id==='em');if(e)e.target=D.target;save();render();toast('Impostazioni salvate')}
+window.exportData = function(){let b=new Blob([JSON.stringify(D,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mymoney-backup.json';a.click()}
+window.importData = function(e){let r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);save();render();toast('Backup importato')}catch{toast('File non valido')}};r.readAsText(e.target.files[0])}
+window.resetData = function(){if(confirm('Cancellare i dati e ripristinare quelli iniziali?')){D=JSON.parse(JSON.stringify(base));save();render()}}
+window.closeM = function(){modal.innerHTML=''}
+window.toast = function(x){let e=document.createElement('div');e.className='toast';e.textContent=x;document.getElementById('toast').append(e);setTimeout(()=>e.remove(),2000)}
+tm.value=month();bm.value=month();render();
+</script></body></html>
